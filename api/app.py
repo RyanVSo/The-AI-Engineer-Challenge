@@ -102,6 +102,15 @@ async def upload_pdf(file: UploadFile = File(...), api_key: str = Form("")):
         if not file.filename.lower().endswith('.pdf'):
             raise HTTPException(status_code=400, detail="Only PDF files are allowed")
         
+        # Check file size (Vercel serverless function limit: ~6MB, use 5MB for safety)
+        content = await file.read()
+        max_size = 5 * 1024 * 1024  # 5MB in bytes
+        if len(content) > max_size:
+            raise HTTPException(
+                status_code=413, 
+                detail=f"PDF file is too large ({len(content) / 1024 / 1024:.1f}MB). Maximum allowed size is 5MB due to serverless function limits."
+            )
+        
         # Set OpenAI API key for embeddings
         if not api_key:
             raise HTTPException(status_code=400, detail="API key is required")
@@ -110,8 +119,7 @@ async def upload_pdf(file: UploadFile = File(...), api_key: str = Form("")):
         
         # Save uploaded file temporarily
         with tempfile.NamedTemporaryFile(delete=False, suffix='.pdf') as temp_file:
-            content = await file.read()
-            temp_file.write(content)
+            temp_file.write(content)  # content already read above for size check
             temp_file_path = temp_file.name
         
         try:

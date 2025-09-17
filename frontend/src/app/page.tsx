@@ -40,11 +40,22 @@ export default function ChatPage() {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file && file.type === "application/pdf") {
-      setSelectedFile(file);
-    } else {
+    if (!file) return;
+    
+    if (file.type !== "application/pdf") {
       setError("Please select a valid PDF file");
+      return;
     }
+    
+    // Check file size (Vercel limit: ~5MB for safety margin)
+    const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+    if (file.size > maxSize) {
+      setError(`PDF file is too large (${(file.size / 1024 / 1024).toFixed(1)}MB). Please use a PDF smaller than 5MB due to serverless function limits.`);
+      return;
+    }
+    
+    setSelectedFile(file);
+    setError(null);
   };
 
   const handleFileUpload = async () => {
@@ -189,7 +200,11 @@ export default function ChatPage() {
               </div>
             )}
 
-            <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
+            <div style={{ marginBottom: 8, fontSize: "12px", color: "#666" }}>
+              📄 Select a PDF file (max 5MB due to serverless function limits)
+            </div>
+            
+            <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: 8 }}>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -214,6 +229,12 @@ export default function ChatPage() {
                 {uploadLoading ? "Processing..." : "Upload"}
               </button>
             </div>
+            
+            {selectedFile && (
+              <div style={{ fontSize: "12px", color: "#555", marginBottom: 8 }}>
+                📁 Selected: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)}MB)
+              </div>
+            )}
           </div>
         )}
 
