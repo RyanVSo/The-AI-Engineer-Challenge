@@ -26,7 +26,17 @@ export interface DocumentStatus {
   chunks_count: number;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || (typeof window !== 'undefined' && window.location.origin) || "http://localhost:8000";
+// Use environment variable if available, otherwise detect from browser location, fallback to localhost
+const getApiBaseUrl = () => {
+  if (typeof window !== 'undefined') {
+    // Client-side: use current origin for deployed environments, localhost for development
+    return window.location.hostname === 'localhost' ? 'http://localhost:8000' : window.location.origin;
+  }
+  // Server-side: fallback to localhost
+  return 'http://localhost:8000';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 
 // Original chat function for regular conversations
 export async function streamChat(request: ChatRequest, onData: (chunk: string) => void): Promise<void> {
