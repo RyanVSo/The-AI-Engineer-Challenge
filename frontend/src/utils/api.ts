@@ -26,7 +26,7 @@ export interface DocumentStatus {
   chunks_count: number;
 }
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || (typeof window !== 'undefined' && window.location.origin) || "http://localhost:8000";
 
 // Original chat function for regular conversations
 export async function streamChat(request: ChatRequest, onData: (chunk: string) => void): Promise<void> {

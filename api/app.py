@@ -1,5 +1,5 @@
 # Import required FastAPI components for building the API
-from fastapi import FastAPI, HTTPException, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 # Import Pydantic for data validation and settings management
@@ -90,7 +90,7 @@ async def chat(request: ChatRequest):
 
 # PDF Upload endpoint for RAG functionality
 @app.post("/api/upload-pdf", response_model=UploadResponse)
-async def upload_pdf(file: UploadFile = File(...), api_key: str = ""):
+async def upload_pdf(file: UploadFile = File(...), api_key: str = Form("")):
     """
     Upload and process a PDF file for RAG functionality.
     Creates embeddings and stores them in the vector database.
