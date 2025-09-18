@@ -316,7 +316,7 @@ export default function LazyScientistPage() {
           <form onSubmit={handleChatSubmit}>
             <div style={{ marginBottom: "20px" }}>
               <label style={{ display: "block", marginBottom: "8px", color: "#2d3748", fontWeight: "600" }}>
-                🤔 What's your burning question about this paper?
+                🤔 What&apos;s your burning question about this paper?
               </label>
               <input
                 type="text"
@@ -332,7 +332,7 @@ export default function LazyScientistPage() {
                   transition: "all 0.2s ease",
                   outline: "none"
                 }}
-                placeholder="e.g., What's the main hypothesis? What methodology do they use? What are the key findings?"
+                placeholder="e.g., What&apos;s the main hypothesis? What methodology do they use? What are the key findings?"
                 onFocus={(e) => e.target.style.borderColor = "#667eea"}
                 onBlur={(e) => e.target.style.borderColor = "#e2e8f0"}
               />
