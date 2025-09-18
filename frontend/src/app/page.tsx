@@ -1,22 +1,14 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
-import { streamChat, streamRAGChat, uploadPDF, getDocumentStatus, DocumentStatus } from "../utils/api";
+import { streamRAGChat, uploadPDF, getDocumentStatus, DocumentStatus } from "../utils/api";
 
-type ChatMode = "regular" | "rag";
-
-export default function ChatPage() {
-  // Common state
+export default function LazyScientistPage() {
+  // State management
   const [apiKey, setApiKey] = useState("");
   const [userMessage, setUserMessage] = useState("");
   const [response, setResponse] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [chatMode, setChatMode] = useState<ChatMode>("regular");
-  
-  // Regular chat state
-  const [developerMessage, setDeveloperMessage] = useState("");
-  
-  // RAG specific state
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploadLoading, setUploadLoading] = useState(false);
   const [documentStatus, setDocumentStatus] = useState<DocumentStatus>({ document_loaded: false, chunks_count: 0 });
@@ -93,32 +85,20 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      if (chatMode === "regular") {
-        await streamChat(
-          {
-            developer_message: developerMessage,
-            user_message: userMessage,
-            api_key: apiKey,
-          },
-          (chunk) => setResponse((prev) => prev + chunk)
-        );
-      } else {
-        // RAG mode
-        if (!documentStatus.document_loaded) {
-          setError("Please upload a PDF document first to use RAG mode");
-          setLoading(false);
-          return;
-        }
-        
-        await streamRAGChat(
-          {
-            user_message: userMessage,
-            api_key: apiKey,
-            max_context_chunks: 3,
-          },
-          (chunk) => setResponse((prev) => prev + chunk)
-        );
+      if (!documentStatus.document_loaded) {
+        setError("Please upload a PDF document first");
+        setLoading(false);
+        return;
       }
+      
+      await streamRAGChat(
+        {
+          user_message: userMessage,
+          api_key: apiKey,
+          max_context_chunks: 3,
+        },
+        (chunk) => setResponse((prev) => prev + chunk)
+      );
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
@@ -131,186 +111,314 @@ export default function ChatPage() {
   };
 
   return (
-    <main style={{ minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "center", background: "#f5f6fa", padding: "20px" }}>
-      <div style={{ background: "#fff", padding: 32, borderRadius: 12, boxShadow: "0 2px 8px rgba(0,0,0,0.08)", minWidth: 400, maxWidth: 600, width: "100%" }}>
-        <h2 style={{ marginBottom: 24, color: "#222", textAlign: "center" }}>AI RAG Chat Interface</h2>
-        
-        {/* API Key Input */}
-        <label style={{ display: "block", marginBottom: 8, color: "#333" }}>
-          OpenAI API Key
-          <input
-            type="password"
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-            required
-            style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 16, borderRadius: 6, border: "1px solid #ccc" }}
-            placeholder="sk-..."
-          />
-        </label>
-
-        {/* Chat Mode Toggle */}
-        <div style={{ marginBottom: 20 }}>
-          <label style={{ color: "#333", marginBottom: 8, display: "block" }}>Chat Mode</label>
-          <div style={{ display: "flex", gap: "10px" }}>
-            <button
-              type="button"
-              onClick={() => setChatMode("regular")}
-              style={{
-                padding: "8px 16px",
-                borderRadius: 6,
-                border: "1px solid #ddd",
-                background: chatMode === "regular" ? "#4f8cff" : "#fff",
-                color: chatMode === "regular" ? "#fff" : "#333",
-                cursor: "pointer",
-                fontWeight: chatMode === "regular" ? "600" : "normal"
-              }}
-            >
-              Regular Chat
-            </button>
-            <button
-              type="button"
-              onClick={() => setChatMode("rag")}
-              style={{
-                padding: "8px 16px",
-                borderRadius: 6,
-                border: "1px solid #ddd",
-                background: chatMode === "rag" ? "#4f8cff" : "#fff",
-                color: chatMode === "rag" ? "#fff" : "#333",
-                cursor: "pointer",
-                fontWeight: chatMode === "rag" ? "600" : "normal"
-              }}
-            >
-              RAG Chat (PDF)
-            </button>
+    <main style={{ 
+      minHeight: "100vh", 
+      background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", 
+      padding: "20px",
+      fontFamily: "var(--font-geist-sans), system-ui, sans-serif"
+    }}>
+      <div style={{ 
+        maxWidth: "800px", 
+        margin: "0 auto", 
+        paddingTop: "40px"
+      }}>
+        {/* Header Section */}
+        <div style={{ 
+          background: "rgba(255, 255, 255, 0.95)", 
+          padding: "40px 32px", 
+          borderRadius: "20px", 
+          boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
+          marginBottom: "24px",
+          textAlign: "center",
+          backdropFilter: "blur(10px)"
+        }}>
+          <div style={{ fontSize: "48px", marginBottom: "16px" }}>🧬</div>
+          <h1 style={{ 
+            fontSize: "32px", 
+            fontWeight: "700", 
+            color: "#2d3748", 
+            marginBottom: "12px",
+            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+            backgroundClip: "text"
+          }}>
+            The Lazy Scientist
+          </h1>
+          <p style={{ 
+            fontSize: "18px", 
+            color: "#4a5568", 
+            marginBottom: "20px", 
+            lineHeight: "1.6"
+          }}>
+            Work smart, not hard. Get instant insights from the <strong>first page</strong> of any scientific paper.
+          </p>
+          <div style={{ 
+            background: "linear-gradient(90deg, #ffd89b 0%, #19547b 100%)", 
+            padding: "12px 24px", 
+            borderRadius: "25px", 
+            color: "white", 
+            fontSize: "14px", 
+            fontWeight: "600",
+            display: "inline-block"
+          }}>
+            ⚡ One question. One answer. Maximum efficiency.
           </div>
         </div>
 
-        {/* PDF Upload Section (only shown in RAG mode) */}
-        {chatMode === "rag" && (
-          <div style={{ marginBottom: 20, padding: 16, background: "#f8f9ff", borderRadius: 8, border: "1px solid #e1e5f5" }}>
-            <h3 style={{ margin: "0 0 12px 0", color: "#333", fontSize: "16px" }}>PDF Document Upload</h3>
+        {/* Main Interface */}
+        <div style={{ 
+          background: "rgba(255, 255, 255, 0.95)", 
+          padding: "32px", 
+          borderRadius: "20px", 
+          boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
+          backdropFilter: "blur(10px)"
+        }}>
+          
+          {/* API Key Input */}
+          <div style={{ marginBottom: "24px" }}>
+            <label style={{ display: "block", marginBottom: "8px", color: "#2d3748", fontWeight: "600" }}>
+              🔑 OpenAI API Key
+            </label>
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              required
+              style={{ 
+                width: "100%", 
+                padding: "14px 18px", 
+                borderRadius: "12px", 
+                border: "2px solid #e2e8f0", 
+                fontSize: "16px",
+                transition: "all 0.2s ease",
+                outline: "none"
+              }}
+              placeholder="sk-proj-..."
+              onFocus={(e) => e.target.style.borderColor = "#667eea"}
+              onBlur={(e) => e.target.style.borderColor = "#e2e8f0"}
+            />
+          </div>
+
+          {/* PDF Upload Section */}
+          <div style={{ 
+            marginBottom: "24px", 
+            padding: "24px", 
+            background: "linear-gradient(135deg, #f093fb 0%, #f5576c 100%)", 
+            borderRadius: "16px", 
+            color: "white"
+          }}>
+            <div style={{ display: "flex", alignItems: "center", marginBottom: "16px" }}>
+              <span style={{ fontSize: "24px", marginRight: "12px" }}>📄</span>
+              <h3 style={{ margin: 0, fontSize: "20px", fontWeight: "700" }}>
+                Upload Your Scientific Paper
+              </h3>
+            </div>
             
             {documentStatus.document_loaded ? (
-              <div style={{ color: "#28a745", marginBottom: 12 }}>
-                ✅ Document loaded ({documentStatus.chunks_count} chunks processed)
+              <div style={{ 
+                background: "rgba(255, 255, 255, 0.2)", 
+                padding: "12px 16px", 
+                borderRadius: "10px", 
+                marginBottom: "16px",
+                display: "flex",
+                alignItems: "center"
+              }}>
+                <span style={{ fontSize: "20px", marginRight: "8px" }}>✅</span>
+                <span style={{ fontWeight: "600" }}>
+                  Paper ready! ({documentStatus.chunks_count} sections processed)
+                </span>
               </div>
             ) : (
-              <div style={{ color: "#dc3545", marginBottom: 12 }}>
-                ❌ No document uploaded
+              <div style={{ 
+                background: "rgba(255, 255, 255, 0.2)", 
+                padding: "12px 16px", 
+                borderRadius: "10px", 
+                marginBottom: "16px",
+                display: "flex",
+                alignItems: "center"
+              }}>
+                <span style={{ fontSize: "20px", marginRight: "8px" }}>⏳</span>
+                <span style={{ fontWeight: "600" }}>No paper uploaded yet</span>
               </div>
             )}
 
-            <div style={{ marginBottom: 8, fontSize: "12px", color: "#666" }}>
-              📄 Select a PDF file (max 5MB due to serverless function limits)
+            <div style={{ 
+              background: "rgba(255, 255, 255, 0.15)", 
+              padding: "16px", 
+              borderRadius: "12px", 
+              marginBottom: "16px"
+            }}>
+              <p style={{ margin: "0 0 12px 0", fontSize: "14px", fontWeight: "600" }}>
+                🎯 Pro Tips for Maximum Laziness:
+              </p>
+              <ul style={{ margin: 0, paddingLeft: "20px", fontSize: "14px", lineHeight: "1.5" }}>
+                <li>Extract just the <strong>first page</strong> of your paper (saves time & space)</li>
+                <li>Keep it under <strong>5MB</strong> - work smart, not hard!</li>
+                <li>Focus on abstracts, introductions, or key figures</li>
+                <li>Perfect for quick literature reviews 📚</li>
+              </ul>
             </div>
             
-            <div style={{ display: "flex", gap: "10px", alignItems: "center", marginBottom: 8 }}>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".pdf"
-                onChange={handleFileSelect}
-                style={{ flex: 1 }}
-              />
+            <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+              <div style={{ flex: 1 }}>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf"
+                  onChange={handleFileSelect}
+                  style={{ 
+                    width: "100%",
+                    padding: "12px",
+                    borderRadius: "8px",
+                    border: "2px solid rgba(255, 255, 255, 0.3)",
+                    background: "rgba(255, 255, 255, 0.9)",
+                    color: "#2d3748",
+                    fontWeight: "600"
+                  }}
+                />
+              </div>
               <button
                 type="button"
                 onClick={handleFileUpload}
                 disabled={!selectedFile || !apiKey || uploadLoading}
                 style={{
-                  padding: "8px 16px",
-                  borderRadius: 6,
-                  background: uploadLoading ? "#ccc" : "#28a745",
-                  color: "#fff",
+                  padding: "12px 24px",
+                  borderRadius: "10px",
+                  background: (!selectedFile || !apiKey || uploadLoading) ? "rgba(255, 255, 255, 0.3)" : "rgba(255, 255, 255, 0.9)",
+                  color: (!selectedFile || !apiKey || uploadLoading) ? "rgba(255, 255, 255, 0.7)" : "#2d3748",
                   border: "none",
                   cursor: (!selectedFile || !apiKey || uploadLoading) ? "not-allowed" : "pointer",
-                  fontWeight: 600
+                  fontWeight: "700",
+                  fontSize: "14px",
+                  transition: "all 0.2s ease",
+                  minWidth: "100px"
                 }}
               >
-                {uploadLoading ? "Processing..." : "Upload"}
+                {uploadLoading ? "📤" : "🚀 Upload"}
               </button>
             </div>
             
             {selectedFile && (
-              <div style={{ fontSize: "12px", color: "#555", marginBottom: 8 }}>
-                📁 Selected: {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)}MB)
+              <div style={{ 
+                marginTop: "12px", 
+                fontSize: "13px", 
+                background: "rgba(255, 255, 255, 0.2)", 
+                padding: "8px 12px", 
+                borderRadius: "8px" 
+              }}>
+                📁 {selectedFile.name} ({(selectedFile.size / 1024 / 1024).toFixed(2)}MB)
               </div>
             )}
           </div>
-        )}
 
-        {/* Chat Form */}
-        <form onSubmit={handleChatSubmit}>
-          {/* Developer Message (only for regular chat) */}
-          {chatMode === "regular" && (
-            <label style={{ display: "block", marginBottom: 8, color: "#333" }}>
-              Developer Message (System Prompt)
+          {/* Question Form */}
+          <form onSubmit={handleChatSubmit}>
+            <div style={{ marginBottom: "20px" }}>
+              <label style={{ display: "block", marginBottom: "8px", color: "#2d3748", fontWeight: "600" }}>
+                🤔 What's your burning question about this paper?
+              </label>
               <input
                 type="text"
-                value={developerMessage}
-                onChange={(e) => setDeveloperMessage(e.target.value)}
+                value={userMessage}
+                onChange={(e) => setUserMessage(e.target.value)}
                 required
-                style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 16, borderRadius: 6, border: "1px solid #ccc" }}
-                placeholder="System prompt or context"
+                style={{ 
+                  width: "100%", 
+                  padding: "16px 20px", 
+                  borderRadius: "12px", 
+                  border: "2px solid #e2e8f0", 
+                  fontSize: "16px",
+                  transition: "all 0.2s ease",
+                  outline: "none"
+                }}
+                placeholder="e.g., What's the main hypothesis? What methodology do they use? What are the key findings?"
+                onFocus={(e) => e.target.style.borderColor = "#667eea"}
+                onBlur={(e) => e.target.style.borderColor = "#e2e8f0"}
               />
-            </label>
+            </div>
+
+            <button 
+              type="submit" 
+              disabled={loading || !documentStatus.document_loaded} 
+              style={{ 
+                width: "100%", 
+                padding: "18px", 
+                borderRadius: "12px", 
+                background: (loading || !documentStatus.document_loaded) 
+                  ? "#a0aec0" 
+                  : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)", 
+                color: "#fff", 
+                border: "none", 
+                fontWeight: "700", 
+                fontSize: "18px",
+                cursor: (loading || !documentStatus.document_loaded) ? "not-allowed" : "pointer",
+                transition: "all 0.2s ease",
+                boxShadow: (loading || !documentStatus.document_loaded) ? "none" : "0 4px 15px rgba(102, 126, 234, 0.4)"
+              }}
+            >
+              {loading ? "🧠 AI is thinking..." : "🔍 Get My Answer"}
+            </button>
+          </form>
+
+          {/* Error Display */}
+          {error && (
+            <div style={{ 
+              color: "#e53e3e", 
+              marginTop: "16px", 
+              padding: "16px", 
+              background: "linear-gradient(135deg, #fed7d7 0%, #feb2b2 100%)", 
+              borderRadius: "12px", 
+              border: "1px solid #fc8181",
+              fontWeight: "600"
+            }}>
+              ⚠️ {error}
+            </div>
           )}
 
-          {/* User Message */}
-          <label style={{ display: "block", marginBottom: 8, color: "#333" }}>
-            {chatMode === "rag" ? "Ask about your document" : "User Message"}
-            <input
-              type="text"
-              value={userMessage}
-              onChange={(e) => setUserMessage(e.target.value)}
-              required
-              style={{ width: "100%", padding: 8, marginTop: 4, marginBottom: 16, borderRadius: 6, border: "1px solid #ccc" }}
-              placeholder={chatMode === "rag" ? "What would you like to know about the document?" : "Your message to the AI"}
-            />
-          </label>
-
-          <button 
-            type="submit" 
-            disabled={loading || (chatMode === "rag" && !documentStatus.document_loaded)} 
-            style={{ 
-              width: "100%", 
-              padding: 12, 
-              borderRadius: 6, 
-              background: (loading || (chatMode === "rag" && !documentStatus.document_loaded)) ? "#ccc" : "#4f8cff", 
-              color: "#fff", 
-              border: "none", 
-              fontWeight: 600, 
-              cursor: (loading || (chatMode === "rag" && !documentStatus.document_loaded)) ? "not-allowed" : "pointer" 
-            }}
-          >
-            {loading ? "Sending..." : chatMode === "rag" ? "Ask Document" : "Send"}
-          </button>
-        </form>
-
-        {/* Error Display */}
-        {error && (
-          <div style={{ color: "#d32f2f", marginTop: 12, padding: 12, background: "#ffeaea", borderRadius: 6, border: "1px solid #ffcdd2" }}>
-            {error}
+          {/* Response Display */}
+          <div style={{ 
+            marginTop: "24px", 
+            background: "linear-gradient(135deg, #e0f7ff 0%, #f0f9ff 100%)", 
+            borderRadius: "16px", 
+            padding: "24px", 
+            minHeight: "120px", 
+            color: "#2d3748", 
+            wordBreak: "break-word",
+            whiteSpace: "pre-wrap",
+            maxHeight: "400px",
+            overflowY: "auto",
+            border: "2px solid #bee3f8"
+          }}>
+            <div style={{ 
+              display: "flex", 
+              alignItems: "center", 
+              marginBottom: response ? "16px" : "8px",
+              color: "#4299e1",
+              fontWeight: "700"
+            }}>
+              <span style={{ fontSize: "20px", marginRight: "8px" }}>💡</span>
+              Your Lazy Science Insight
+            </div>
+            <div style={{ fontSize: "16px", lineHeight: "1.6" }}>
+              {response || (loading ? "🤖 Analyzing your paper... this is where the magic happens!" : 
+                (documentStatus.document_loaded ? 
+                  "Ready to answer your question! Just type it above and hit the button. 🚀" : 
+                  "Upload a PDF first, then ask away! Remember: work smart, not hard. 😎"
+                )
+              )}
+            </div>
           </div>
-        )}
+        </div>
 
-        {/* Response Display */}
+        {/* Footer */}
         <div style={{ 
-          marginTop: 24, 
-          background: "#f0f4fa", 
-          borderRadius: 8, 
-          padding: 16, 
-          minHeight: 100, 
-          color: "#222", 
-          wordBreak: "break-word",
-          whiteSpace: "pre-wrap",
-          maxHeight: "300px",
-          overflowY: "auto"
+          textAlign: "center", 
+          marginTop: "24px", 
+          color: "rgba(255, 255, 255, 0.8)", 
+          fontSize: "14px" 
         }}>
-          {response || (loading ? "Waiting for response..." : 
-            chatMode === "rag" ? 
-              (documentStatus.document_loaded ? "Upload a PDF and ask questions about it!" : "Please upload a PDF document first.") : 
-              "Response will appear here."
-          )}
+          Built for scientists who value their time ⏰ | Powered by AI & laziness 🛋️
         </div>
       </div>
     </main>
